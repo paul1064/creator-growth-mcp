@@ -1,0 +1,20 @@
+{
+  "name": "creator-growth-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency MCP server + CLI + agent skills for creators: X Heavy-Ranker post auditor (twitter-text v3), PII-safe multi-currency shop analytics, storefront fee/upsell maths, with an interactive MCP App UI and a Cloudflare Worker x402/Stripe dual-rail template.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "creator-growth-mcp": "./bin/creator-growth-mcp.mjs",
+    "creator-growth-mcp-server": "./bin/creator-growth-mcp-server.mjs"
+  },
+  "files": ["bin", "src", "app", "skills", "examples", "worker", "README.md", "LICENSE"],
+  "scripts": {
+    "start": "node bin/creator-growth-mcp-server.mjs",
+    "test": "node --test",
+    "sync:skills": "node scripts/sync-skills.mjs",
+    "check:skills": "node scripts/sync-skills.mjs --check"
+  },
+  "engines": { "node": ">=20.0.0" },
+  "keywords": ["mcp", "mcp-app", "agent-skills", "x", "twitter", "creator-economy", "gumroad", "x402", "cloudflare-workers"]
+}

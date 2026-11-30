@@ -1,0 +1,17 @@
+{
+  "storeUrl": "https://example-creator.gumroad.com",
+  "currency": "EUR",
+  "discountCode": "LAUNCH70",
+  "discountPct": 70,
+  "products": [
+    { "slug": "mix-recipes", "title": "Mix Recipes", "price": 19 },
+    { "slug": "sound-design-recipes", "title": "Sound Design Recipes", "price": 19 },
+    { "slug": "release-checklist", "title": "Release Checklist", "price": 9 }
+  ],
+  "bundles": [
+    { "slug": "producer-bundle", "title": "Producer Bundle", "price": 29, "includes": ["mix-recipes", "sound-design-recipes", "release-checklist"] }
+  ],
+  "schedule": [
+    { "postingTime": "2026-12-01 17:30", "text": "Your mix sounds huge in the studio and muddy in the car? Start with a 10-minute fader-only rough mix. Where does yours collapse?", "imageUrl": "", "tags": "" }
+  ]
+}

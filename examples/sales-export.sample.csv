@@ -1,0 +1,5 @@
+id,product,price,currency,date,email,buyer_name,refunded,fee
+1,Mix Recipes,19.00,EUR,2026-11-01,alice@example.com,Alice Example,false,2.35
+2,Mix Recipes,19.00,EUR,2026-11-03,bob@example.com,Bob Example,false,2.35
+3,Release Checklist,9.00,EUR,2026-11-03,carol@example.com,Carol Example,true,1.54
+4,Producer Bundle,29.00,USD,2026-12-01,dave@example.com,Dave Example,false,3.50

@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Skill scripts match src/
+        run: node scripts/sync-skills.mjs --check
+      - name: Tests (zero dependencies, nothing to install)
+        run: node --test
+      - name: CLI smoke test
+        run: node bin/creator-growth-mcp.mjs audit --text "Shipped a planner patch - latency down 42% on 10M rows. Want the benchmark?"

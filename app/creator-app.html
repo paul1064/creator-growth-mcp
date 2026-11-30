@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Growth</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px;
+    background: var(--color-background-primary, #fff);
+    color: var(--color-text-primary, #1f1f1f);
+    font-family: var(--font-sans, system-ui, sans-serif); font-size: 13px; line-height: 1.45;
+  }
+  h2 { font-size: 14px; margin: 0 0 8px; }
+  .card { border: 1px solid var(--color-border-primary, #d0d0d0); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--color-background-secondary, #f7f7f7); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .score { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 20px; border: 5px solid var(--ring, #2e7d32); }
+  .grade { font-size: 11px; color: var(--color-text-secondary, #666); }
+  .bar { height: 8px; border-radius: 4px; background: var(--color-background-tertiary, #e4e4e4); overflow: hidden; margin: 4px 0 2px; }
+  .bar > i { display: block; height: 100%; background: var(--bar, #1a73e8); }
+  .pass { color: var(--color-text-success, #2e7d32); } .warn { color: var(--color-text-warning, #b26a00); } .fail { color: var(--color-text-danger, #c62828); }
+  ul { margin: 6px 0 0; padding-left: 18px; }
+  textarea { width: 100%; min-height: 70px; resize: vertical; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--color-border-primary, #ccc); background: var(--color-background-primary, #fff); color: inherit; }
+  button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--color-border-primary, #bbb); background: var(--color-background-primary, #fff); color: inherit; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--color-border-primary, #ddd); }
+  th:first-child, td:first-child { text-align: left; }
+  .banner { padding: 8px 10px; border-radius: 8px; background: var(--color-background-warning, #fff4e0); color: var(--color-text-warning, #7a4b00); margin-bottom: 8px; }
+  .muted { color: var(--color-text-secondary, #666); }
+  .empty { padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="root"><div class="empty muted">Waiting for a tool result&hellip; Run <code>x_seo_audit</code>, <code>x_campaign_bundle</code> or <code>shop_revenue_report</code>.</div></div>
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('root');
+  var nextId = 1;
+  var pending = {};
+  var hostCaps = {};
+  var lastText = '';
+  var debounce = null;
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  function send(msg) { window.parent.postMessage(msg, '*'); }
+  function request(method, params) {
+    return new Promise(function (resolve, reject) {
+      var id = nextId++;
+      pending[id] = { resolve: resolve, reject: reject };
+      send({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+    });
+  }
+  function notify(method, params) { send({ jsonrpc: '2.0', method: method, params: params || {} }); }
+
+  function applyHostContext(ctx) {
+    if (!ctx) return;
+    if (ctx.theme) document.documentElement.style.colorScheme = ctx.theme;
+    var vars = ctx.styles && ctx.styles.variables;
+    if (vars) Object.keys(vars).forEach(function (k) { if (vars[k]) document.documentElement.style.setProperty(k, vars[k]); });
+  }
+
+  function scoreColor(s) { return s >= 90 ? '#2e7d32' : s >= 70 ? '#b26a00' : '#c62828'; }
+
+  function renderRanker(d) {
+    var m = d.metrics || {};
+    var w = m.weightedLength || 0;
+    var pct = Math.min(100, Math.round((w / 280) * 100));
+    var card = el('div', { class: 'card' });
+    var ring = el('div', { class: 'score', text: String(d.score), style: '--ring:' + scoreColor(d.score) });
+    var meta = el('div', {}, [
+      el('div', { text: 'Heavy-Ranker score ' + d.score + '/100', style: 'font-weight:600' }),
+      el('div', { class: 'grade', text: 'Grade ' + d.grade + ' \u00b7 mode ' + d.mode + ' \u00b7 hard gates ' + (d.passedHardGates ? 'PASS' : 'FAIL') })
+    ]);
+    card.appendChild(el('div', { class: 'row' }, [ring, meta]));
+    card.appendChild(el('div', { class: 'bar' }, [el('i', { style: 'width:' + pct + '%;--bar:' + (w > 280 ? '#c62828' : '#1a73e8') })]));
+    card.appendChild(el('div', { class: 'muted', text: 'Weighted length ' + w + '/280 (' + (m.remainingStandardChars != null ? m.remainingStandardChars : 280 - w) + ' left) \u00b7 URLs ' + ((m.urls || []).length) + ' \u00b7 hashtags ' + ((m.hashtags || []).length) }));
+    var list = el('ul');
+    (d.checks || []).forEach(function (c) { list.appendChild(el('li', { class: c.status, text: c.id + ': ' + c.detail })); });
+    card.appendChild(list);
+    var ta = el('textarea', { 'aria-label': 'Post text' });
+    ta.value = d.text || lastText || '';
+    ta.addEventListener('input', function () {
+      lastText = ta.value;
+      clearTimeout(debounce);
+      debounce = setTimeout(function () { reaudit(ta.value, d.mode); }, 350);
+    });
+    var actions = el('div', { class: 'row', style: 'margin-top:8px' });
+    if (d.intentUrl && hostCaps.openLinks) {
+      var open = el('button', { text: 'Open X intent (free)' });
+      open.addEventListener('click', function () { request('ui/open-link', { url: d.intentUrl }); });
+      actions.appendChild(open);
+    }
+    card.appendChild(el('h2', { text: 'Edit & re-score', style: 'margin-top:10px' }));
+    card.appendChild(ta);
+    card.appendChild(actions);
+    return card;
+  }
+
+  function reaudit(text, mode) {
+    if (!text) return;
+    request('tools/call', { name: 'x_seo_audit', arguments: { text: text, mode: mode || 'standalone' } })
+      .then(function (res) { if (res && res.structuredContent) render(res.structuredContent); })
+      .catch(function () {});
+  }
+
+  function renderCampaign(d) {
+    var wrap = el('div');
+    wrap.appendChild(el('div', { class: 'card' }, [
+      el('div', { text: d.posts.length + ' posts \u00b7 min score ' + d.minScore + ' \u00b7 ' + (d.allPassed ? 'all hard gates pass' : 'some hard gates FAIL'), style: 'font-weight:600' })
+    ]));
+    d.posts.forEach(function (p) {
+      var c = el('div', { class: 'card' });
+      c.appendChild(el('div', { class: 'row' }, [
+        el('div', { class: 'score', text: String(p.seo.score), style: '--ring:' + scoreColor(p.seo.score) + ';width:44px;height:44px;font-size:14px;border-width:4px' }),
+        el('div', { text: '#' + p.index + ' \u00b7 ' + p.seo.metrics.weightedLength + '/280 \u00b7 ' + p.seo.mode })
+      ]));
+      c.appendChild(el('div', { text: p.text, style: 'white-space:pre-wrap;margin-top:6px' }));
+      (p.seo.fixes || []).forEach(function (f) { c.appendChild(el('div', { class: 'warn', text: '\u2022 ' + f })); });
+      wrap.appendChild(c);
+    });
+    return wrap;
+  }
+
+  function renderRevenue(d) {
+    var wrap = el('div');
+    if (d.low_sample_warning) wrap.appendChild(el('div', { class: 'banner', text: 'Small sample: n = ' + d.total_orders + ' (< 30). Treat patterns as hypotheses.' }));
+    wrap.appendChild(el('div', { class: 'muted', text: 'Buyer PII columns dropped on ingest: ' + ((d.stripped_pii_columns || []).join(', ') || 'none found') + '. Currencies are never added together.', style: 'margin-bottom:8px' }));
+    Object.keys(d.currencies || {}).forEach(function (cur) {
+      var c = d.currencies[cur];
+      var card = el('div', { class: 'card' });
+      card.appendChild(el('h2', { text: cur + ' \u00b7 net ' + c.net_total.toFixed(2) + ' \u00b7 ' + c.orders + ' orders' }));
+      var max = Math.max.apply(null, c.products.map(function (p) { return Math.abs(p.net); }).concat([1]));
+      var table = el('table');
+      table.appendChild(el('tr', {}, ['Product', 'Units', 'Net', 'Share'].map(function (h) { return el('th', { text: h }); })));
+      c.products.forEach(function (p) {
+        var tr = el('tr', {}, [
+          el('td', {}, [el('div', { text: p.product }), el('div', { class: 'bar' }, [el('i', { style: 'width:' + Math.round((Math.abs(p.net) / max) * 100) + '%' })])]),
+          el('td', { text: String(p.units) }),
+          el('td', { text: p.net.toFixed(2) }),
+          el('td', { text: p.share_pct.toFixed(1) + '%' })
+        ]);
+        table.appendChild(tr);
+      });
+      card.appendChild(table);
+      var months = Object.keys(c.months || {});
+      if (months.length > 1) card.appendChild(el('div', { class: 'muted', text: 'Monthly net: ' + months.map(function (m) { return m + ' ' + c.months[m].toFixed(2); }).join(' \u00b7 '), style: 'margin-top:6px' }));
+      wrap.appendChild(card);
+    });
+    return wrap;
+  }
+
+  function render(data) {
+    root.textContent = '';
+    if (!data || typeof data !== 'object') { root.appendChild(el('div', { class: 'empty muted', text: 'No structured content in this result.' })); return; }
+    if (data.kind === 'ranker' && typeof data.score === 'number') root.appendChild(renderRanker(data));
+    else if (data.kind === 'campaign' && Array.isArray(data.posts)) root.appendChild(renderCampaign(data));
+    else if (data.kind === 'revenue' && data.currencies) root.appendChild(renderRevenue(data));
+    else root.appendChild(el('pre', { text: JSON.stringify(data, null, 2) }));
+  }
+
+  window.addEventListener('message', function (event) {
+    var msg = event.data;
+    if (!msg || msg.jsonrpc !== '2.0') return;
+    if (msg.id !== undefined && !msg.method && pending[msg.id]) {
+      var p = pending[msg.id];
+      delete pending[msg.id];
+      if (msg.error) p.reject(new Error(msg.error.message || 'error')); else p.resolve(msg.result);
+      return;
+    }
+    if (msg.method === 'ui/notifications/tool-input' && msg.params && msg.params.arguments && msg.params.arguments.text) {
+      lastText = msg.params.arguments.text;
+    } else if (msg.method === 'ui/notifications/tool-result') {
+      render(msg.params && msg.params.structuredContent);
+    } else if (msg.method === 'ui/notifications/host-context-changed') {
+      applyHostContext(msg.params);
+    } else if (msg.method === 'ping' && msg.id !== undefined) {
+      send({ jsonrpc: '2.0', id: msg.id, result: {} });
+    }
+  });
+
+  // Handlers are registered above; now perform the MCP Apps handshake.
+  request('ui/initialize', {
+    appInfo: { name: 'Creator Growth', version: '1.0.0' },
+    appCapabilities: {},
+    protocolVersion: '2025-06-18'
+  }).then(function (res) {
+    hostCaps = (res && res.hostCapabilities) || {};
+    applyHostContext(res && res.hostContext);
+    notify('ui/notifications/initialized');
+  }).catch(function () { /* opened standalone: stay on the empty state */ });
+})();
+</script>
+</body>
+</html>

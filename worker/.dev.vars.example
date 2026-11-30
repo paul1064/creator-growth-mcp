@@ -1,0 +1,20 @@
+# Copy to .dev.vars for `wrangler dev`; set production values with `wrangler secret put <NAME>`.
+# Never commit the real file (.dev.vars is gitignored).
+
+# --- Rail 1: Stripe Checkout subscription (humans) ---
+STRIPE_SECRET_KEY=sk_test_replace_me
+STRIPE_PRICE_ID=price_replace_me
+STRIPE_WEBHOOK_SECRET=whsec_replace_me
+# Optional redirect overrides
+# CHECKOUT_SUCCESS_URL=https://your-worker.example.workers.dev/success
+# CHECKOUT_CANCEL_URL=https://your-site.example/
+
+# --- Rail 2: x402 machine payments in USDC (agents) ---
+X402_PAY_TO=0xYourReceivingAddress
+X402_FACILITATOR_URL=https://your-x402-facilitator.example
+# X402_NETWORK=base
+# X402_ASSET=0xUsdcContractAddressForThatNetwork
+# X402_PRICE_ATOMIC=10000   # 0.01 USDC (6 decimals)
+
+# --- Optional: static pro keys (SHA-256 hex of "cgm_<48 hex>" keys, comma separated) ---
+# PRO_KEY_HASHES=

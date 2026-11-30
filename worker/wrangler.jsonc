@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "creator-growth-gate",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-03-17",
+  "vars": {
+    "X402_NETWORK": "base",
+    "X402_PRICE_ATOMIC": "10000"
+  },
+  "kv_namespaces": [
+    { "binding": "KEYS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+  ],
+  "observability": { "enabled": true }
+}
