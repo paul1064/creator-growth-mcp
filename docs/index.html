@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free X Thread Algorithm Score Calculator &amp; Creator Fee Analyzer | creator-growth-mcp</title>
+  <meta name="description" content="Free client-side X (Twitter) Heavy-Ranker 0-100 post &amp; thread score calculator (twitter-text v3 280 weighted chars, link penalty, reply hook), $0 Web Intent builder, and PII-safe multi-currency Gumroad/Stripe/Etsy fee &amp; CSV revenue analyzer.">
+  <link rel="canonical" href="https://paul1064.github.io/creator-growth-mcp/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free X Thread Algorithm Score Calculator &amp; Creator Fee Analyzer | creator-growth-mcp">
+  <meta property="og:description" content="Audit X posts &amp; threads against 280 weighted-char rules and Heavy-Ranker signals, generate $0 reply intents, and analyze Gumroad/Stripe/Etsy fees &amp; CSV exports 100% locally in your browser.">
+  <meta property="og:url" content="https://paul1064.github.io/creator-growth-mcp/">
+  <meta property="og:site_name" content="creator-growth-mcp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free X Thread Algorithm Score Calculator &amp; Creator Fee Analyzer | creator-growth-mcp">
+  <meta name="twitter:description" content="Zero-dependency X Heavy-Ranker 0-100 post/thread auditor, $0 Web Intent builder &amp; PII-safe multi-currency creator fee/CSV analyzer.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Free X Thread Algorithm Score Calculator & Creator Fee Analyzer",
+    "alternateName": "creator-growth-mcp Interactive Studio",
+    "url": "https://paul1064.github.io/creator-growth-mcp/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "All",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "codeRepository": "https://github.com/paul1064/creator-growth-mcp",
+    "description": "Client-side X Heavy-Ranker 0-100 post and thread score calculator (twitter-text v3 weighted characters), $0 Web Intent link builder, and privacy-first multi-currency Gumroad, Stripe, and Etsy fee & CSV revenue analyzer."
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b0f17;
+      --panel: #121926;
+      --panel-alt: #182234;
+      --text: #eef2f8;
+      --muted: #9aa7bd;
+      --border: #26334d;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --pass: #22c55e;
+      --warn: #f59e0b;
+      --fail: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fc;
+        --panel: #ffffff;
+        --panel-alt: #eef3fb;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --accent: #0284c7;
+        --accent-strong: #0369a1;
+        --pass: #15803d;
+        --warn: #b45309;
+        --fail: #b91c1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    header.top {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel);
+      margin-bottom: 20px;
+    }
+    .brand h1 { font-size: 1.25rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .brand p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .cmd-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px;
+      border-radius: 8px; background: var(--panel-alt); border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.8rem;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--panel-alt); color: var(--text); font: inherit; font-size: 0.88rem;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn.primary { background: var(--accent-strong); color: #fff; border-color: transparent; }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--muted); font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--panel-alt); color: var(--text); border-color: var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1.05rem; margin: 0 0 10px; }
+    .card h3 { font-size: 0.95rem; margin: 14px 0 8px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font: inherit;
+    }
+    textarea { min-height: 132px; resize: vertical; font-family: inherit; }
+    .controls-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .score-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .score-ring {
+      width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 1.55rem; font-weight: 800; border: 6px solid var(--pass); flex-shrink: 0;
+    }
+    .bar { height: 9px; border-radius: 999px; background: var(--panel-alt); overflow: hidden; margin: 8px 0 6px; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.15s ease; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .checks { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 7px; font-size: 0.88rem; }
+    .checks li { padding: 8px 10px; border-radius: 8px; background: var(--panel-alt); border-left: 4px solid var(--border); }
+    .checks li.pass { border-left-color: var(--pass); }
+    .checks li.warn { border-left-color: var(--warn); }
+    .checks li.fail { border-left-color: var(--fail); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      background: var(--panel-alt); border: 1px solid var(--border);
+    }
+    .badge.pass { color: var(--pass); border-color: var(--pass); }
+    .badge.fail { color: var(--fail); border-color: var(--fail); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { padding: 8px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .banner-warn {
+      padding: 10px 12px; border-radius: 9px; border: 1px solid var(--warn);
+      background: rgba(245, 158, 11, 0.12); color: var(--warn); font-size: 0.88rem; margin-bottom: 10px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { padding: 12px; border-radius: 10px; background: var(--panel-alt); border: 1px solid var(--border); }
+    .kpi .val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+    footer.bottom {
+      margin-top: 28px; padding: 18px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--panel); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <h1>creator-growth-mcp &mdash; X Heavy-Ranker &amp; Creator Fee Studio</h1>
+        <p>100% client-side, zero-dependency tools. No text or sales CSV ever leaves your browser.</p>
+      </div>
+      <div class="nav-actions">
+        <span class="cmd-pill">
+          <code id="install-cmd">npx skills add paul1064/creator-growth-mcp</code>
+          <button type="button" class="btn" id="copy-cmd-btn" aria-label="Copy npx install command">Copy</button>
+        </span>
+        <a class="btn" href="https://github.com/paul1064/creator-growth-mcp" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn primary" href="https://nobis23.gumroad.com" target="_blank" rel="noopener">Pro &amp; Creator Bundles</a>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Calculator sections">
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-ranker" aria-controls="panel-ranker" aria-selected="true">1. X Post &amp; Thread Score Calculator</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-fees" aria-controls="panel-fees" aria-selected="false">2. Gumroad / Stripe / Etsy Fee &amp; Upsell Calculator</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-csv" aria-controls="panel-csv" aria-selected="false">3. PII-Safe Multi-Currency CSV Analyzer</button>
+    </div>
+
+    <!-- PANEL 1: X HEAVY-RANKER -->
+    <section id="panel-ranker" role="tabpanel" aria-labelledby="tab-btn-ranker">
+      <div class="grid">
+        <div class="card">
+          <h2>Draft X Post or Self-Thread</h2>
+          <label for="post-input">Post text (separate self-thread posts with a line containing <code>---</code>)</label>
+          <textarea id="post-input">Shipped a Postgres 18 query planner patch for Rust workloads:
+
+Latency dropped 42% across 10M rows with zero memory overhead.
+
+Want the benchmark repo?</textarea>
+          <div class="controls-row">
+            <div>
+              <label for="mode-select">Single-post surface mode</label>
+              <select id="mode-select">
+                <option value="standalone" selected>standalone (feed / search)</option>
+                <option value="thread_hook">thread_hook (post #1)</option>
+                <option value="thread_body">thread_body (reply w/ link OK)</option>
+                <option value="reply">reply (under parent post)</option>
+                <option value="quote">quote (API-safe quote post)</option>
+              </select>
+            </div>
+            <div>
+              <label for="keywords-input">Target X-Search keywords (comma-separated)</label>
+              <input type="text" id="keywords-input" placeholder="e.g. Postgres, Rust">
+            </div>
+            <div>
+              <label for="reply-id-input">Optional Reply-To Tweet ID ($0 Intent)</label>
+              <input type="text" id="reply-id-input" placeholder="e.g. 1899876543210123456">
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <button type="button" class="btn" id="load-thread-example">Load 2-Post 100/100 Thread Example</button>
+            <button type="button" class="btn" id="load-trap-example">Load Trap Example (Link + Leading @)</button>
+            <a class="btn primary" id="open-intent-link" href="https://x.com/intent/post" target="_blank" rel="noopener">Open $0 X Web Intent</a>
+          </div>
+          <p class="muted" style="margin-top:10px">
+            <strong>Why $0 Web Intent?</strong> Self-serve X API v2 tiers reject cold replies to unmentioned third-party posts with <code>HTTP 403</code>. Opening <code>x.com/intent/tweet?in_reply_to=&lt;ID&gt;</code> works for free in the browser, or use <code>quote_tweet_id</code> via API.
+          </p>
+        </div>
+
+        <div class="card" id="ranker-results">
+          <h2>Heavy-Ranker Audit Scorecard</h2>
+          <div id="ranker-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: FEE & TARGET CALCULATOR -->
+    <section id="panel-fees" role="tabpanel" aria-labelledby="tab-btn-fees" hidden>
+      <div class="grid">
+        <div class="card">
+          <h2>Multi-Platform Creator Fee &amp; Target Simulator</h2>
+          <div class="controls-row">
+            <div>
+              <label for="fee-preset">Platform fee preset (editable below)</label>
+              <select id="fee-preset">
+                <option value="gumroad_direct" selected>Gumroad Direct Link (12.9% + 0.77)</option>
+                <option value="gumroad_discover">Gumroad Discover (30% flat)</option>
+                <option value="stripe_direct">Stripe Checkout Direct (2.9% + 0.30)</option>
+                <option value="etsy_approx">Etsy Approx. Combined (9.5% + 0.45)</option>
+              </select>
+            </div>
+            <div>
+              <label for="fee-currency">Currency label (never auto-converted)</label>
+              <select id="fee-currency">
+                <option value="EUR" selected>EUR (&euro;)</option>
+                <option value="USD">USD ($)</option>
+                <option value="GBP">GBP (&pound;)</option>
+              </select>
+            </div>
+          </div>
+          <div class="controls-row">
+            <div>
+              <label for="gross-price">Gross product / bundle price</label>
+              <input type="number" id="gross-price" min="0.5" step="0.01" value="119">
+            </div>
+            <div>
+              <label for="target-net">Net revenue goal</label>
+              <input type="number" id="target-net" min="1" step="1" value="5999">
+            </div>
+            <div>
+              <label for="discount-pct">Optional promo discount (%)</label>
+              <input type="number" id="discount-pct" min="0" max="95" step="1" value="0">
+            </div>
+          </div>
+          <div class="controls-row">
+            <div>
+              <label for="pct-fee">Percentage fee (%)</label>
+              <input type="number" id="pct-fee" min="0" max="90" step="0.1" value="12.9">
+            </div>
+            <div>
+              <label for="fixed-fee">Fixed fee per order</label>
+              <input type="number" id="fixed-fee" min="0" max="20" step="0.01" value="0.77">
+            </div>
+          </div>
+          <p class="muted" style="margin-top:10px">
+            Assumptions are editable because platforms revise fee schedules by country and payment method. Payout calculations are not tax or legal advice.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Unit Economics &amp; Tier Comparison</h2>
+          <div id="fee-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: PII-SAFE CSV ANALYZER -->
+    <section id="panel-csv" role="tabpanel" aria-labelledby="tab-btn-csv" hidden>
+      <div class="grid">
+        <div class="card">
+          <h2>PII-Stripping Multi-Currency CSV Analyzer</h2>
+          <p class="muted" style="margin-top:0">
+            Drops buyer names, emails, addresses, phones, IPs, and card columns on ingest. Never mixes currencies without an explicit rate, and flags small sample sizes (<code>n &lt; 30</code>).
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <label for="csv-file" class="btn" style="margin:0;color:var(--text)">Load Local .csv File</label>
+            <input type="file" id="csv-file" accept=".csv,text/csv" style="display:none">
+            <button type="button" class="btn" id="load-sample-csv">Load Sample Multi-Currency CSV</button>
+          </div>
+          <label for="csv-input">Or paste Gumroad / Stripe / Etsy CSV export</label>
+          <textarea id="csv-input">id,product,price,currency,date,email,buyer_name,refunded,fee
+1,Mix Recipes,19.00,EUR,2026-11-01,alice@example.com,Alice Example,false,2.35
+2,Mix Recipes,19.00,EUR,2026-11-03,bob@example.com,Bob Example,false,2.35
+3,Release Checklist,9.00,EUR,2026-11-03,carol@example.com,Carol Example,true,1.54
+4,Producer Bundle,29.00,USD,2026-12-01,dave@example.com,Dave Example,false,3.50</textarea>
+        </div>
+
+        <div class="card">
+          <h2>Revenue Dashboard (Currencies Strictly Separated)</h2>
+          <div id="csv-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom">
+      <div>
+        <strong>creator-growth-mcp</strong> (MIT, Node &ge; 20, zero dependencies) &middot; Works with Claude Code, Antigravity, Cursor, Codex &amp; Cloudflare Workers (<code>x402</code> + Stripe).
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="https://github.com/paul1064/creator-growth-mcp" target="_blank" rel="noopener">Star on GitHub</a>
+        <a class="btn primary" href="https://nobis23.gumroad.com" target="_blank" rel="noopener">Explore Pro Packs &amp; Studio Vault on Gumroad</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ---- twitter-text v3 compatible weighted counter & Heavy-Ranker scorer ----
+    var PROTOCOL_URL_RE = /https?:\/\/(?:[^\s<>()"']|\([^\s<>()]*\))+(?<![.,!?;:'"\]])/giu;
+    var BARE_DOMAIN_RE = /(?<![a-zA-Z0-9_@＠/.-])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:ai|com|io|org|net|dev|app|co|me|gg|xyz|de|uk|us|edu|gov|tech|cloud)(?:\/(?:[^\s<>()"']|\([^\s<>()]*\))*)?(?<![.,!?;:'"\]])/gu;
+    var MENTION_RE = /(^|[^a-zA-Z0-9_!#$%&*@＠.])[@＠]([a-zA-Z0-9_]{1,15})\b/gu;
+    var HASHTAG_RE = /(^|[^\p{L}\p{N}_])[#＃]([\p{L}\p{N}_]+)\b/gu;
+    var EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[#*0-9]\uFE0F?\u20E3/u;
+    var BAIT_RE = /\b(retweet\s+if|rt\s+if|like\s+and\s+follow|share\s+this\s+everywhere|smash\s+that\s+like)\b/iu;
+    var ENTITY_RE = /(?:@[a-zA-Z0-9_]{2,15}|\b[A-Z][a-zA-Z0-9+-]{1,}\b|(?:€|\$|USD|EUR)\s*\d+|\b\d+(?:[.,]\d+)?\s*(?:€|\$|%|B|M|Mrd)\b)/gu;
+    var seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
+
+    function isWeightOne(cp) {
+      return (cp >= 0x0000 && cp <= 0x10ff) || (cp >= 0x2000 && cp <= 0x200d) || (cp >= 0x2010 && cp <= 0x201f) || (cp >= 0x2032 && cp <= 0x2037);
+    }
+
+    function analyzeTweetText(raw) {
+      var normalized = String(raw || '').normalize('NFC');
+      var urls = [];
+      var urlWeight = 0;
+      var afterProto = normalized.replace(PROTOCOL_URL_RE, function (m) { urls.push(m); urlWeight += 23; return ' '; });
+      var stripped = afterProto.replace(BARE_DOMAIN_RE, function (m) { urls.push(m); urlWeight += 23; return ''; });
+      var withoutUrls = normalized.replace(PROTOCOL_URL_RE, '').replace(BARE_DOMAIN_RE, '');
+      var textWeight = 0, emojiCount = 0;
+      var units = seg ? Array.from(seg.segment(withoutUrls), function (x) { return x.segment; }) : Array.from(withoutUrls);
+      units.forEach(function (g) {
+        if (EMOJI_RE.test(g)) { textWeight += 2; emojiCount += 1; return; }
+        for (var ch of g) { textWeight += isWeightOne(ch.codePointAt(0)) ? 1 : 2; }
+      });
+      var mentions = Array.from(stripped.matchAll(MENTION_RE), function (m) { return '@' + m[2]; });
+      var hashtags = Array.from(stripped.matchAll(HASHTAG_RE), function (h) { return '#' + h[2]; });
+      var lines = normalized.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      var weighted = textWeight + urlWeight;
+      return {
+        weightedLength: weighted,
+        remaining: 280 - weighted,
+        fits280: weighted > 0 && weighted <= 280,
+        urls: urls,
+        mentions: mentions,
+        hashtags: hashtags,
+        emojiCount: emojiCount,
+        startsWithMention: /^\s*[@＠][a-zA-Z0-9_]{1,15}\b/u.test(normalized),
+        lineCount: lines.length,
+        endsWithQuestion: /\?\s*(?:[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u.test(normalized.trim())
+      };
+    }
+
+    function scoreXPost(text, mode, keywords) {
+      var m = analyzeTweetText(text);
+      var checks = [];
+      var score = 100;
+      if (m.weightedLength === 0) {
+        return { score: 0, grade: 'F', mode: mode, passedHardGates: false, metrics: m, checks: [{ status: 'fail', label: 'Empty post text.' }] };
+      }
+      if (!m.fits280) { score -= 40; checks.push({ status: 'fail', label: 'Weighted length ' + m.weightedLength + '/280 (+' + (m.weightedLength - 280) + ' over limit).' }); }
+      else if (m.weightedLength >= 120 && m.weightedLength <= 276) checks.push({ status: 'pass', label: 'Optimal weighted length ' + m.weightedLength + '/280 (' + m.remaining + ' left).' });
+      else { score -= 6; checks.push({ status: 'warn', label: 'Weighted length ' + m.weightedLength + '/280 fits; 120-276 maximizes dwell time.' }); }
+
+      if ((mode === 'standalone' || mode === 'thread_hook' || mode === 'quote') && m.startsWithMention) {
+        score -= 30; checks.push({ status: 'fail', label: 'Starts with @mention: X suppresses standalone timeline reach.' });
+      } else if (mode === 'reply' && m.mentions.length >= 2) {
+        score -= 8; checks.push({ status: 'warn', label: 'Multiple @mentions in reply body clutter reader scan.' });
+      } else checks.push({ status: 'pass', label: 'No leading-@ timeline suppression trap.' });
+
+      if (m.urls.length > 0 && mode !== 'thread_body') {
+        score -= 25; checks.push({ status: 'fail', label: 'Outbound URL/bare domain (' + m.urls.join(', ') + ') triggers feed dwell penalty; move link to thread_body.' });
+      } else checks.push({ status: 'pass', label: mode === 'thread_body' ? 'Thread body link allowed (' + m.urls.length + ' URL).' : 'Zero outbound URL penalty in primary post.' });
+
+      if (m.hashtags.length === 0) checks.push({ status: 'pass', label: 'Zero hashtags (clean semantic indexing).' });
+      else if (m.hashtags.length === 1) { score -= 3; checks.push({ status: 'warn', label: '1 hashtag; 0 hashtags reads cleaner for technical feeds.' }); }
+      else { score -= 18; checks.push({ status: 'fail', label: m.hashtags.length + ' hashtags risk spam-tier demotion.' }); }
+
+      if (m.emojiCount <= 2) checks.push({ status: 'pass', label: 'Clean emoji count (' + m.emojiCount + ' <= 2).' });
+      else { score -= 10; checks.push({ status: 'warn', label: m.emojiCount + ' emojis (> 2 reads like promo copy).' }); }
+
+      if (m.lineCount >= 2 && m.lineCount <= 5) checks.push({ status: 'pass', label: m.lineCount + ' visual blocks boost mobile dwell time.' });
+      else { score -= 8; checks.push({ status: 'warn', label: m.lineCount + ' visual blocks; 2-5 short blocks perform best.' }); }
+
+      if (keywords && keywords.length) {
+        var lower = text.toLowerCase();
+        var missing = keywords.filter(function (k) { return !lower.includes(k.toLowerCase()); });
+        if (!missing.length) checks.push({ status: 'pass', label: 'Matched all ' + keywords.length + ' target keywords.' });
+        else { score -= missing.length * 6; checks.push({ status: 'warn', label: 'Missing target keywords: ' + missing.join(', ') + '.' }); }
+      } else {
+        var ents = Array.from(new Set(text.match(ENTITY_RE) || []));
+        if (ents.length >= 3) checks.push({ status: 'pass', label: ents.length + ' concrete named entities/numbers for X Search.' });
+        else { score -= 8; checks.push({ status: 'warn', label: 'Fewer than 3 concrete named entities/numbers.' }); }
+      }
+
+      if (BAIT_RE.test(text)) { score -= 25; checks.push({ status: 'fail', label: 'Engagement-bait phrasing risks mute/negative weights.' }); }
+      else if (m.endsWithQuestion) checks.push({ status: 'pass', label: 'Ends with a direct question hook (high reply weight).' });
+      else { score -= 7; checks.push({ status: 'warn', label: 'Add a closing question to trigger high-weight replies.' }); }
+
+      var clamped = Math.max(0, Math.min(100, score));
+      var hard = m.fits280 && !((mode === 'standalone' || mode === 'thread_hook' || mode === 'quote') && m.startsWithMention) && (m.urls.length === 0 || mode === 'thread_body');
+      var grade = clamped >= 95 ? 'A+' : clamped >= 90 ? 'A' : clamped >= 80 ? 'B' : clamped >= 70 ? 'C' : 'D';
+      return { score: clamped, grade: grade, mode: mode, passedHardGates: hard, metrics: m, checks: checks };
+    }
+
+    function encodeRFC3986(v) {
+      return encodeURIComponent(String(v)).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); });
+    }
+
+    function buildIntentUrl(text, replyId) {
+      var clean = String(replyId || '').trim();
+      var base = clean ? 'https://x.com/intent/tweet?in_reply_to=' + encodeRFC3986(clean) + '&' : 'https://x.com/intent/post?';
+      return base + 'text=' + encodeRFC3986(text || ' ');
+    }
+
+    function el(tag, attrs, children) {
+      var node = document.createElement(tag);
+      Object.keys(attrs || {}).forEach(function (k) {
+        if (k === 'text') node.textContent = attrs[k];
+        else if (k === 'class') node.className = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+      (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+      return node;
+    }
+
+    function ringColor(s) { return s >= 90 ? 'var(--pass)' : s >= 70 ? 'var(--warn)' : 'var(--fail)'; }
+
+    function updateRanker() {
+      var raw = document.getElementById('post-input').value;
+      var baseMode = document.getElementById('mode-select').value;
+      var replyId = document.getElementById('reply-id-input').value.trim();
+      var kw = document.getElementById('keywords-input').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var parts = raw.split(/\r?\n---\r?\n/);
+      var isThread = parts.length > 1;
+
+      var out = document.getElementById('ranker-output');
+      out.textContent = '';
+
+      var firstText = parts[0] || '';
+      document.getElementById('open-intent-link').href = buildIntentUrl(firstText, replyId);
+
+      parts.forEach(function (part, idx) {
+        var mode = isThread ? (idx === 0 ? (replyId ? 'reply' : 'thread_hook') : 'thread_body') : (replyId ? 'reply' : baseMode);
+        var res = scoreXPost(part, mode, kw);
+        var pct = Math.min(100, Math.round((res.metrics.weightedLength / 280) * 100));
+
+        var block = el('div', { style: idx > 0 ? 'margin-top:16px;padding-top:14px;border-top:1px solid var(--border)' : '' });
+        var hero = el('div', { class: 'score-hero' }, [
+          el('div', { class: 'score-ring', text: String(res.score), style: 'border-color:' + ringColor(res.score) }),
+          el('div', {}, [
+            el('div', { style: 'font-weight:700;font-size:1.02rem', text: (isThread ? 'Post #' + (idx + 1) + ' (' + mode + ') — ' : '') + 'Grade ' + res.grade }),
+            el('div', { style: 'margin-top:4px' }, [
+              el('span', { class: 'badge ' + (res.passedHardGates ? 'pass' : 'fail'), text: res.passedHardGates ? 'HARD GATES PASS' : 'HARD GATE FAILED' })
+            ]),
+            el('div', { class: 'muted', style: 'margin-top:4px', text: 'Weighted: ' + res.metrics.weightedLength + '/280 (' + res.metrics.remaining + ' left) · URLs: ' + res.metrics.urls.length + ' · Hashtags: ' + res.metrics.hashtags.length })
+          ])
+        ]);
+        block.appendChild(hero);
+        block.appendChild(el('div', { class: 'bar' }, [
+          el('span', { style: 'width:' + pct + '%;background:' + (res.metrics.fits280 ? 'var(--accent)' : 'var(--fail)') })
+        ]));
+        var ul = el('ul', { class: 'checks' });
+        res.checks.forEach(function (c) { ul.appendChild(el('li', { class: c.status, text: c.label })); });
+        block.appendChild(ul);
+        out.appendChild(block);
+      });
+    }
+
+    // ---- Fee Calculator ----
+    var PRESETS = {
+      gumroad_direct: { pct: 12.9, fixed: 0.77 },
+      gumroad_discover: { pct: 30.0, fixed: 0.0 },
+      stripe_direct: { pct: 2.9, fixed: 0.30 },
+      etsy_approx: { pct: 9.5, fixed: 0.45 }
+    };
+
+    function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+    function calcNet(gross, pct, fixed) {
+      if (!(gross > 0)) return 0;
+      return Math.max(0, round2(gross * (1 - pct / 100) - fixed));
+    }
+
+    function updateFees() {
+      var cur = document.getElementById('fee-currency').value;
+      var gross = Number(document.getElementById('gross-price').value) || 0;
+      var target = Number(document.getElementById('target-net').value) || 0;
+      var disc = Math.min(95, Math.max(0, Number(document.getElementById('discount-pct').value) || 0));
+      var pct = Math.max(0, Number(document.getElementById('pct-fee').value) || 0);
+      var fixed = Math.max(0, Number(document.getElementById('fixed-fee').value) || 0);
+
+      var effectiveGross = round2(gross * (1 - disc / 100));
+      var net = calcNet(effectiveGross, pct, fixed);
+      var fee = round2(effectiveGross - net);
+      var units = net > 0 && target > 0 ? Math.ceil(target / net) : null;
+
+      var out = document.getElementById('fee-output');
+      out.textContent = '';
+
+      var kpis = el('div', { class: 'kpi-grid' }, [
+        el('div', { class: 'kpi' }, [el('div', { class: 'muted', text: 'Checkout Gross' }), el('div', { class: 'val', text: effectiveGross.toFixed(2) + ' ' + cur })]),
+        el('div', { class: 'kpi' }, [el('div', { class: 'muted', text: 'Net Payout / Sale' }), el('div', { class: 'val', style: 'color:var(--pass)', text: net.toFixed(2) + ' ' + cur })]),
+        el('div', { class: 'kpi' }, [el('div', { class: 'muted', text: 'Fee / Sale' }), el('div', { class: 'val', text: fee.toFixed(2) + ' ' + cur })]),
+        el('div', { class: 'kpi' }, [el('div', { class: 'muted', text: 'Sales for ' + target.toFixed(0) + ' ' + cur }), el('div', { class: 'val', text: units ? String(units) : '—' })])
+      ]);
+      out.appendChild(kpis);
+
+      out.appendChild(el('h3', { text: 'Tier Anchor Comparison (same fee formula)' }));
+      var tbl = el('table');
+      tbl.appendChild(el('tr', {}, ['Offer Tier', 'Gross', 'Net / Sale', 'Keep %', 'Sales to Goal'].map(function (h) { return el('th', { text: h }); })));
+      [
+        ['Impulse / Single', 17],
+        ['Starter Duo', 24],
+        ['Pro Automation Pack', 39],
+        ['Complete Bundle', 42],
+        ['Flagship Studio Vault', 119]
+      ].forEach(function (tier) {
+        var g = tier[1];
+        var n = calcNet(g, pct, fixed);
+        var keep = g > 0 ? ((n / g) * 100).toFixed(1) + '%' : '0%';
+        var u = n > 0 && target > 0 ? String(Math.ceil(target / n)) : '—';
+        tbl.appendChild(el('tr', {}, [
+          el('td', { text: tier[0] }),
+          el('td', { text: g.toFixed(2) + ' ' + cur }),
+          el('td', { text: n.toFixed(2) + ' ' + cur }),
+          el('td', { text: keep }),
+          el('td', { text: u })
+        ]));
+      });
+      out.appendChild(tbl);
+    }
+
+    // ---- PII-Safe Multi-Currency CSV Analyzer ----
+    var PII_RE = /^(e-?mail.*|buyer.*|customer.*|full[ _]?name|first[ _]?name|last[ _]?name|name|ship.*|billing.*|address.*|street|city|zip.*|postal.*|country|phone.*|ip[ _]?address|card.*)$/i;
+    var COL_RE = {
+      product: /^(product(\s+name)?|item(\s+name)?|title|description|listing)$/i,
+      gross: /^(price|gross|amount|subtotal|total|revenue|sale\s+price)$/i,
+      currency: /^(currency|currency\s+code)$/i,
+      quantity: /^(quantity|qty|units)$/i,
+      refund: /^(refund(ed)?(\s+amount)?|amount\s+refunded|refunded\??)$/i,
+      fee: /^(fee|fees|gumroad\s+fee|processing\s+fee|stripe\s+fee|transaction\s+fee)$/i,
+      discount: /^(discount(\s+amount)?|coupon\s+amount)$/i
+    };
+
+    function parseCsv(text) {
+      var rows = [], row = [], cur = '', q = false;
+      var src = String(text || '').replace(/^\uFEFF/, '');
+      for (var i = 0; i < src.length; i++) {
+        var ch = src[i];
+        if (q) {
+          if (ch === '"' && src[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') q = false;
+          else cur += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === ',') { row.push(cur.trim()); cur = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && src[i + 1] === '\n') i++;
+          row.push(cur.trim()); cur = '';
+          if (row.some(function (c) { return c !== ''; })) rows.push(row);
+          row = [];
+        } else cur += ch;
+      }
+      row.push(cur.trim());
+      if (row.some(function (c) { return c !== ''; })) rows.push(row);
+      return rows;
+    }
+
+    function toNum(v) {
+      var s = String(v == null ? '' : v).trim();
+      if (!s) return 0;
+      var neg = /^\(.*\)$/.test(s) || s.startsWith('-');
+      var c = s.replace(/[^0-9.,]/g, '');
+      if (c.includes(',') && c.includes('.')) c = c.lastIndexOf(',') > c.lastIndexOf('.') ? c.replace(/\./g, '').replace(',', '.') : c.replace(/,/g, '');
+      else if (c.includes(',')) c = /,\d{1,2}$/.test(c) ? c.replace(',', '.') : c.replace(/,/g, '');
+      var n = Number(c);
+      return Number.isFinite(n) ? (neg ? -Math.abs(n) : n) : 0;
+    }
+
+    function updateCsv() {
+      var out = document.getElementById('csv-output');
+      out.textContent = '';
+      var table = parseCsv(document.getElementById('csv-input').value);
+      if (table.length < 2) {
+        out.appendChild(el('div', { class: 'muted', text: 'Paste a CSV with a header and at least 1 data row.' }));
+        return;
+      }
+      var headers = table[0];
+      var idx = {};
+      Object.keys(COL_RE).forEach(function (k) {
+        idx[k] = headers.findIndex(function (h) { return !PII_RE.test(h) && COL_RE[k].test(h); });
+      });
+      if (idx.product < 0 || idx.gross < 0) {
+        out.appendChild(el('div', { class: 'banner-warn', text: 'Could not recognize required Product + Price/Amount columns.' }));
+        return;
+      }
+      var stripped = headers.filter(function (h) { return PII_RE.test(h); });
+      var buckets = {};
+      var orders = 0;
+
+      table.slice(1).forEach(function (r) {
+        if (r.length < headers.length) return;
+        var prod = r[idx.product] || 'Unknown';
+        var cur = (idx.currency >= 0 && r[idx.currency] ? r[idx.currency].toUpperCase() : 'UNSPECIFIED');
+        var qty = idx.quantity >= 0 ? Math.max(1, Math.trunc(toNum(r[idx.quantity])) || 1) : 1;
+        var gross = toNum(r[idx.gross]);
+        var refund = 0;
+        if (idx.refund >= 0) {
+          var rf = r[idx.refund].toLowerCase();
+          refund = ['true', 'yes', '1'].includes(rf) ? gross : ['false', 'no', '0', ''].includes(rf) ? 0 : Math.abs(toNum(rf));
+        }
+        var fee = idx.fee >= 0 ? Math.abs(toNum(r[idx.fee])) : 0;
+        var disc = idx.discount >= 0 ? Math.abs(toNum(r[idx.discount])) : 0;
+        var net = gross - refund - fee - disc;
+        orders++;
+        if (!buckets[cur]) buckets[cur] = { orders: 0, net: 0, products: {} };
+        buckets[cur].orders++;
+        buckets[cur].net += net;
+        if (!buckets[cur].products[prod]) buckets[cur].products[prod] = { units: 0, net: 0 };
+        buckets[cur].products[prod].units += qty;
+        buckets[cur].products[prod].net += net;
+      });
+
+      if (orders < 30) {
+        out.appendChild(el('div', { class: 'banner-warn', text: 'Small sample warning: n = ' + orders + ' (< 30 orders). Treat patterns as hypotheses.' }));
+      }
+      out.appendChild(el('div', { class: 'muted', text: 'PII columns dropped on ingest: ' + (stripped.length ? stripped.join(', ') : 'none present') + '.' }));
+
+      Object.keys(buckets).sort().forEach(function (cur) {
+        var b = buckets[cur];
+        out.appendChild(el('h3', { text: cur + ' — Net ' + round2(b.net).toFixed(2) + ' ' + cur + ' (' + b.orders + ' orders)' }));
+        var tbl = el('table');
+        tbl.appendChild(el('tr', {}, ['Product', 'Units', 'Net', 'Share'].map(function (h) { return el('th', { text: h }); })));
+        Object.keys(b.products).sort(function (a, c) { return b.products[c].net - b.products[a].net; }).forEach(function (pName) {
+          var p = b.products[pName];
+          var share = b.net > 0 ? ((p.net / b.net) * 100).toFixed(1) + '%' : '0.0%';
+          tbl.appendChild(el('tr', {}, [
+            el('td', { text: pName }),
+            el('td', { text: String(p.units) }),
+            el('td', { text: round2(p.net).toFixed(2) + ' ' + cur }),
+            el('td', { text: share })
+          ]));
+        });
+        out.appendChild(tbl);
+      });
+    }
+
+    // ---- Tabs & Events ----
+    var tabMap = [
+      ['tab-btn-ranker', 'panel-ranker'],
+      ['tab-btn-fees', 'panel-fees'],
+      ['tab-btn-csv', 'panel-csv']
+    ];
+    tabMap.forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener('click', function () {
+        tabMap.forEach(function (other) {
+          var active = other[0] === pair[0];
+          document.getElementById(other[0]).setAttribute('aria-selected', active ? 'true' : 'false');
+          document.getElementById(other[1]).hidden = !active;
+        });
+      });
+    });
+
+    ['post-input', 'mode-select', 'keywords-input', 'reply-id-input'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', updateRanker);
+      document.getElementById(id).addEventListener('change', updateRanker);
+    });
+
+    document.getElementById('load-thread-example').addEventListener('click', function () {
+      document.getElementById('reply-id-input').value = '';
+      document.getElementById('keywords-input').value = '';
+      document.getElementById('post-input').value =
+        'The X API answers cold replies with HTTP 403, and most post checkers ignore the 280 weighted-character rule.\n\nI built a zero-dependency MCP server that scores drafts 0-100 and builds a free browser reply link.\n\nIt strips buyer PII from sales CSVs.\n\nHow do you check posts?\n---\ncreator-growth-mcp (Node 20, MIT): Heavy-Ranker auditor, twitter-text v3 counting, PII-safe multi-currency shop report and an MCP App dashboard.\n\nnpx skills add paul1064/creator-growth-mcp\n\nhttps://github.com/paul1064/creator-growth-mcp\n\nWhat would you audit first?';
+      updateRanker();
+    });
+
+    document.getElementById('load-trap-example').addEventListener('click', function () {
+      document.getElementById('reply-id-input').value = '';
+      document.getElementById('post-input').value = '@someone Check out example.com right now! Retweet if you love #AI #SaaS #Growth 🚀🔥💯✨';
+      updateRanker();
+    });
+
+    document.getElementById('fee-preset').addEventListener('change', function (e) {
+      var p = PRESETS[e.target.value];
+      if (p) {
+        document.getElementById('pct-fee').value = String(p.pct);
+        document.getElementById('fixed-fee').value = String(p.fixed);
+        updateFees();
+      }
+    });
+    ['fee-currency', 'gross-price', 'target-net', 'discount-pct', 'pct-fee', 'fixed-fee'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', updateFees);
+      document.getElementById(id).addEventListener('change', updateFees);
+    });
+
+    document.getElementById('csv-input').addEventListener('input', updateCsv);
+    document.getElementById('load-sample-csv').addEventListener('click', function () {
+      document.getElementById('csv-input').value =
+        'id,product,price,currency,date,email,buyer_name,refunded,fee\n1,Mix Recipes,19.00,EUR,2026-11-01,alice@example.com,Alice Example,false,2.35\n2,Mix Recipes,19.00,EUR,2026-11-03,bob@example.com,Bob Example,false,2.35\n3,Release Checklist,9.00,EUR,2026-11-03,carol@example.com,Carol Example,true,1.54\n4,Producer Bundle,29.00,USD,2026-12-01,dave@example.com,Dave Example,false,3.50';
+      updateCsv();
+    });
+    document.getElementById('csv-file').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        document.getElementById('csv-input').value = String(reader.result || '');
+        updateCsv();
+      };
+      reader.readAsText(f);
+    });
+
+    document.getElementById('copy-cmd-btn').addEventListener('click', function (e) {
+      var btn = e.currentTarget;
+      var cmd = document.getElementById('install-cmd').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(function () {
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+        });
+      }
+    });
+
+    updateRanker();
+    updateFees();
+    updateCsv();
+  })();
+  </script>
+</body>
+</html>

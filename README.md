@@ -2,6 +2,8 @@
 
 Zero-dependency **MCP server + CLI + agent skills** for creators who sell things and post about them.
 
+**Live Interactive Web Tool (100% client-side, zero install):** [**https://paul1064.github.io/creator-growth-mcp/**](https://paul1064.github.io/creator-growth-mcp/) — Free X Post & Thread Heavy-Ranker Score Calculator, `$0` Web Intent Builder, Multi-Platform Creator Fee Simulator & PII-Safe CSV Analyzer.
+
 - **X Heavy-Ranker auditor** - scores a draft post 0-100 (twitter-text v3 weighted 280 count, leading-`@` trap, outbound-link penalty, hashtag/emoji hygiene, dwell blocks, reply hook) and builds a **$0 browser Web Intent link** when the X API would answer `403`.
 - **PII-safe shop analytics** - Gumroad / Stripe / Etsy CSV in, per-currency revenue report out. Buyer data is dropped on ingest, currencies are never mixed, `n < 30` is flagged.
 - **Launchpad maths** - net payout per sale after fees, sales needed for a revenue goal, bundle/upsell plan, Buffer bulk-upload CSV, all from a catalog JSON *you* own.
