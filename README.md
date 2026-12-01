@@ -94,7 +94,7 @@ Covers the weighted-length scorer, OAuth signing, thread atomicity, the MCP prot
 
 Templates, recipe books, MIDI and the AI-workflow bundles behind this toolkit live on the author's storefront:
 
-**https://nobis23.gumroad.com** - Pro / bundle upgrades (Antigravity Duo, Kitchen-Komplett-Paket, Complete Studio, MIDI & AI Vault).
+**https://nobis23.gumroad.com** - Pro / bundle upgrades (Antigravity Duo, Kitchen-Komplett-Paket, Complete Studio, MIDI & AI Vault) · **Main Hub:** **[https://nobis23-werkstatt.netlify.app/](https://nobis23-werkstatt.netlify.app/)** ([`#buecher`](https://nobis23-werkstatt.netlify.app/#buecher) · [`#streaming`](https://nobis23-werkstatt.netlify.app/#streaming)) · **Live Hub & APK:** **[https://wonder-engine.paul-live.workers.dev/](https://wonder-engine.paul-live.workers.dev/)**
 
 Fee figures in the launchpad use editable assumptions (`DEFAULT_FEE_MODEL`); check your platform's current fees and your local payout/earnings rules before planning revenue.
 
